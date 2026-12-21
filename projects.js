@@ -24,6 +24,38 @@
         });
     });
 
+    // Load external players only after the visitor chooses a clip.
+    document.querySelectorAll('.project-video-gallery').forEach(gallery => {
+        const resetPlayers = () => {
+            gallery.querySelectorAll('iframe').forEach(frame => frame.remove());
+            gallery.querySelectorAll('.project-video-poster').forEach(poster => poster.hidden = false);
+        };
+        gallery.querySelectorAll('.project-video-poster').forEach(poster => {
+            poster.addEventListener('click', event => {
+                // Preserve standard new-tab behaviour for modified clicks.
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                resetPlayers();
+                const frame = document.createElement('iframe');
+                frame.src = poster.dataset.videoPreview;
+                frame.title = poster.getAttribute('aria-label');
+                frame.setAttribute('allowfullscreen', '');
+                frame.allow = 'fullscreen; picture-in-picture; encrypted-media';
+                frame.referrerPolicy = 'strict-origin-when-cross-origin';
+                poster.hidden = true;
+                poster.parentElement.append(frame);
+                frame.focus();
+            });
+        });
+        gallery.addEventListener('toggle', () => { if (!gallery.open) resetPlayers(); });
+        filters?.addEventListener('click', () => {
+            if (gallery.closest('article').hidden) {
+                gallery.open = false;
+                resetPlayers();
+            }
+        });
+    });
+
     const dialog = document.querySelector('.project-lightbox');
     if (!dialog || typeof dialog.showModal !== 'function') return;
     const enlargedImage = dialog.querySelector('.project-lightbox-stage img');
